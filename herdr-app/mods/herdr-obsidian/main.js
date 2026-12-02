@@ -274,14 +274,17 @@ export default class ObsidianView extends View {
     const icon = isDir
       ? svgOf("icons/lucide/folder.svg", 15, FOLDER)
       : svgOf("icons/lucide/file-text.svg", 15, picked ? ACCENT : t.muted);
-    return h_flex().id(id).h(32).items_center().rounded(6).cursor_pointer()
+    const row = h_flex().id(id).h(32).items_center().rounded(6).cursor_pointer()
       .bg(picked ? t.raised : t.popover)
+      .hover((el) => el.bg(t.raised))
       .on_click(onClick)
       .on_mouse_down("right", onRight ?? (() => {}))
       .children(guides)
       .child(div().w(INDENT).flex_shrink_0().flex().justify_center().child(chevron))
       .child(div().w(20).flex_shrink_0().flex().justify_center().child(icon))
       .child(typeof label === "string" ? labelOf(label, isRoot, picked ? t.foreground : isDir ? t.foreground : t.muted) : label);
+    // A long name shows in full on hover.
+    return typeof label === "string" ? row.tooltip(label) : row;
   }
 
   // Tree rows for one folder: its children in order, and the contents of any child folder that is open.
@@ -307,10 +310,13 @@ export default class ObsidianView extends View {
     const t = theme();
     const btn = (id, label, onClick, active = false) => h_flex().id(id).h(30).px(10).gap(6).items_center().rounded(7)
       .border(1).border_color(active ? ACCENT : t.border).bg(t.raised).text_color(t.foreground).text_size(12)
-      .cursor_pointer().on_click(onClick).child(label);
-    const iconBtn = (id, icon, onClick) => div().id(id).size(30).flex().items_center().justify_center().rounded(7)
-      .border(1).border_color(t.border).bg(t.raised).cursor_pointer().on_click(onClick)
-      .child(svgOf("icons/lucide/" + icon + ".svg", 15, t.foreground));
+      .hover((el) => el.bg(t.border)).cursor_pointer().on_click(onClick).child(label);
+    const iconBtn = (id, icon, onClick, tip = "") => {
+      const b = div().id(id).size(30).flex().items_center().justify_center().rounded(7)
+        .border(1).border_color(t.border).bg(t.raised).hover((el) => el.bg(t.border)).cursor_pointer().on_click(onClick)
+        .child(svgOf("icons/lucide/" + icon + ".svg", 15, t.foreground));
+      return tip ? b.tooltip(tip) : b;
+    };
 
     // Header: logo, workspace name, connection state, and the actions.
     const logo = h_flex().items_center().gap(10)
@@ -324,10 +330,10 @@ export default class ObsidianView extends View {
     const header = h_flex().h(60).px(14).items_center().justify_between().gap(10).border_b_1().border_color(t.border)
       .child(logo)
       .child(h_flex().items_center().gap(8).child(pill)
-        .child(iconBtn("obs-refresh", "refresh-cw", (_e, cx) => this.refresh(cx)))
-        .child(iconBtn("obs-add", "folder", (_e, cx) => this.addVault(cx)))
-        .child(iconBtn("obs-settings", "settings", (_e, cx) => { this.showVaults = !this.showVaults; cx.notify(); }))
-        .child(iconBtn("obs-close", "x", () => closeOverlay(props().overlay))));
+        .child(iconBtn("obs-refresh", "refresh-cw", (_e, cx) => this.refresh(cx), "Refresh"))
+        .child(iconBtn("obs-add", "folder", (_e, cx) => this.addVault(cx), "Add vault folder"))
+        .child(iconBtn("obs-settings", "settings", (_e, cx) => { this.showVaults = !this.showVaults; cx.notify(); }, "Vaults"))
+        .child(iconBtn("obs-close", "x", () => closeOverlay(props().overlay), "Close")));
 
     // Settings panel: the vault list, shown under the header when Settings is pressed.
     const vaultPanel = this.showVaults ? h_flex().px(14).py(10).gap(6).flex_wrap().border_b_1().border_color(t.border)
@@ -335,14 +341,14 @@ export default class ObsidianView extends View {
       .child(btn("obs-vault-add", "+ Add folder", (_e, cx) => this.addVault(cx))) : null;
 
     // Explorer: a toolbar (new note) above the tree; the tree scrolls on its own.
-    const toggleTree = () => iconBtn("obs-tree-toggle", this.treeOpen ? "chevron-left" : "chevron-right", (_e, cx) => { this.treeOpen = !this.treeOpen; cx.notify(); });
+    const toggleTree = () => iconBtn("obs-tree-toggle", this.treeOpen ? "chevron-left" : "chevron-right", (_e, cx) => { this.treeOpen = !this.treeOpen; cx.notify(); }, this.treeOpen ? "Collapse explorer" : "Expand explorer");
     // Collapsed: only the toggle is left, as a narrow strip.
     const toolbar = h_flex().h(40).px(12).items_center().justify_between().border_b_1().border_color(t.border)
       .child(this.treeOpen ? div().text_size(11).text_color(t.muted).truncate().child(this.status || (this.root ? "vault" : "")) : div())
       .child(h_flex().gap(6)
         .children(this.treeOpen ? [
-          iconBtn("obs-new", "plus", (_e, cx) => this.newNote(this.dirOfSelection(), cx)),
-          iconBtn("obs-new-folder", "folder", (_e, cx) => this.newFolder(this.dirOfSelection(), cx)),
+          iconBtn("obs-new", "plus", (_e, cx) => this.newNote(this.dirOfSelection(), cx), "New note"),
+          iconBtn("obs-new-folder", "folder", (_e, cx) => this.newFolder(this.dirOfSelection(), cx), "New folder"),
         ] : [])
         .child(toggleTree()));
     // Search results replace the tree with a flat list of matching notes.
@@ -382,7 +388,7 @@ export default class ObsidianView extends View {
       .child(h_flex().gap(6)
         .children([
           this.current && this.editing && this.dirty ? btn("obs-save", "Save", (_e, cx) => this.save(cx)) : null,
-          this.current ? iconBtn("obs-edit", this.editing ? "book-open" : "square-pen", (_e, cx) => this.toggleEdit(cx)) : null,
+          this.current ? iconBtn("obs-edit", this.editing ? "book-open" : "square-pen", (_e, cx) => this.toggleEdit(cx), this.editing ? "Read mode (saves)" : "Edit") : null,
         ].filter(Boolean))
         );
     const body = this.current && this.editing
