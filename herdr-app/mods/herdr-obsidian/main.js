@@ -43,6 +43,7 @@ export default class ObsidianView extends View {
     this.editor = null; // EditorState for the note being edited
     this.saved = null; // the note as last read or written (null until read)
     this.dirty = false; // the editor holds changes not yet written
+    this.conflict = false; // the last save was refused, probably because the file changed on disk
     this.status = "loading vaults…";
     this.searchState = InputState.new({ placeholder: "Search notes" });
     this.searchState.on("change", (_e, cx) => this.search(cx));
@@ -183,7 +184,8 @@ export default class ObsidianView extends View {
     const text = this.editor.value();
     if (text === this.saved) { this.dirty = false; cx.notify(); return; }
     const err = await writeTextFile(this.current, text, this.saved).then(() => null, (e) => String(e));
-    if (err !== null) { this.status = "save failed: " + err.split("\n")[0]; cx.notify(); return; }
+    if (err !== null) { this.conflict = true; this.status = "save failed: " + err.split("\n")[0]; cx.notify(); return; }
+    this.conflict = false;
     this.saved = text;
     this.text = text;
     this.setSegments(text);
@@ -198,6 +200,27 @@ export default class ObsidianView extends View {
     this.segments = splitNote(text).map((s) => s.kind === "code"
       ? { ...s, state: EditorState.new({ language: langOf(s.lang), value: s.text, readonly: true, soft_wrap: true, line_numbers: false, folding: false, tab_size: 2 }) }
       : s);
+  }
+
+  // Conflict: the file changed on disk. Reload takes the disk text; overwrite keeps the editor text and writes it.
+  async reloadFromDisk(cx) {
+    const t = await readTextFile(this.current).catch(() => null);
+    if (t === null) { this.status = "cannot read " + name(this.current); cx.notify(); return; }
+    this.saved = t;
+    this.text = t;
+    this.setSegments(t);
+    if (this.editor) this.editor.set_value(t);
+    this.dirty = false;
+    this.conflict = false;
+    this.status = "reloaded from disk";
+    cx.notify();
+  }
+
+  async overwriteDisk(cx) {
+    const t = await readTextFile(this.current).catch(() => null);
+    if (t === null) { this.status = "cannot read " + name(this.current); cx.notify(); return; }
+    this.saved = t;
+    await this.save(cx);
   }
 
   releaseSegments() {
@@ -383,11 +406,13 @@ export default class ObsidianView extends View {
 
     // Viewer: title row, then the note: rendered Markdown, or the editor in edit mode.
     const viewerHead = h_flex().h(52).px(24).items_center().justify_between().border_b_1().border_color(t.border)
-      .child(v_flex().gap(0).flex_1().child(div().font_bold().text_size(15).truncate().child(this.current ? title(this.current) : "Select a note"))
+      .child(v_flex().gap(0).flex_1().child(div().font_bold().text_size(15).truncate().child(this.current ? title(this.current) + (this.dirty ? "  ●" : "") : "Select a note"))
         .child(div().text_size(11).text_color(t.muted).truncate().child(this.current ? this.crumb() + (this.modified ? "  ·  " + this.modified : "") : "")))
       .child(h_flex().gap(6)
         .children([
           this.current && this.editing && this.dirty ? btn("obs-save", "Save", (_e, cx) => this.save(cx)) : null,
+          this.current && this.editing && this.conflict ? btn("obs-reload", "Reload", (_e, cx) => this.reloadFromDisk(cx)) : null,
+          this.current && this.editing && this.conflict ? btn("obs-overwrite", "Overwrite", (_e, cx) => this.overwriteDisk(cx)) : null,
           this.current ? iconBtn("obs-edit", this.editing ? "book-open" : "square-pen", (_e, cx) => this.toggleEdit(cx), this.editing ? "Read mode (saves)" : "Edit") : null,
         ].filter(Boolean))
         );
@@ -428,7 +453,7 @@ export default class ObsidianView extends View {
 
     const card = v_flex()
       .id("herdr-obsidian").track_focus(this.handle)
-      .on_key_down((e, cx) => { if (e.key === "escape") { if (this.renaming) this.cancelRename(cx); else closeOverlay(props().overlay); } })
+      .on_key_down((e, cx) => { if (e.keystroke === "cmd-s" && this.editing) { this.save(cx); return; } if (e.key === "escape") { if (this.renaming) this.cancelRename(cx); else closeOverlay(props().overlay); } })
       // Window-wide so the drag keeps following the pointer off the divider; a move with no left button ends it.
       .on_window_mouse_move((ev, cx) => {
         if (!this.drag) return;
