@@ -43,6 +43,10 @@ target/release/herdr-obsidian "C:\work\obsidian\herdr_test"
 
 Windows에서는 액션 ID 뒤에 `-windows`를 붙입니다. 앱에서 `Ctrl+O`는 볼트의 폴더 열기, `Ctrl+N` / `Ctrl+G`는 노트 / 폴더 만들기, `Ctrl+H`는 전체 단축키 보기입니다. [사용법](docs/usage.ko.md)을 참고하세요.
 
+## herdr-app 모드
+
+같은 볼트를 herdr-app 창의 모달로도 쓸 수 있습니다. 볼트 트리, 검색, 이름 바꾸기와 삭제, Markdown 읽기, `Ctrl+S` 편집을 지원합니다. 소스는 [`herdr-app/`](herdr-app/README.md)에 있고, 정션으로 herdr-app에 연결합니다. 구성, 사용법, 설치는 해당 문서를 참고하세요.
+
 ## 요구 사항
 
 - Windows, Linux, macOS (개발과 테스트는 Windows에서 했습니다)

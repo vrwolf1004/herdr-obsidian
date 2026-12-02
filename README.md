@@ -49,6 +49,10 @@ target/release/herdr-obsidian "C:\work\obsidian\herdr_test"
 
 On Windows, append `-windows` to the action ID. In the app, `Ctrl+O` opens a folder in the vault, `Ctrl+N` / `Ctrl+G` create a note / folder, and `Ctrl+H` shows all shortcuts. See the [usage guide](docs/usage.md).
 
+## herdr-app mode
+
+The same vault is also available as a modal in the herdr-app window: a vault tree, search, rename and delete, Markdown reading, and editing with `Ctrl+S`. Its source is in [`herdr-app/`](herdr-app/README.md), and it is linked into herdr-app with a junction. See that page for layout, usage, and installation.
+
 ## Requirements
 
 - Windows, Linux, or macOS (developed and tested on Windows)
