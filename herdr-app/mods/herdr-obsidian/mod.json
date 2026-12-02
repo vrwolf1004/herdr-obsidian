@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "herdr-obsidian",
+  "overlay": { "kind": "popup", "width": 960, "height": 600 },
+  "palette": [
+    { "title": "herdr-obsidian: open", "command": "mod.open", "args": { "name": "herdr-obsidian" }, "words": "herdr-obsidian obsidian vault notes" }
+  ]
+}
