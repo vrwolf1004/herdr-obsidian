@@ -45,7 +45,7 @@ Windows에서는 액션 ID 뒤에 `-windows`를 붙입니다. 앱에서 `Ctrl+O`
 
 ## herdr-app 모드
 
-같은 볼트를 herdr-app 창의 모달로도 쓸 수 있습니다. 볼트 트리, 검색, 이름 바꾸기와 삭제, Markdown 읽기, `Ctrl+S` 편집을 지원합니다. 소스는 [`herdr-app/`](herdr-app/README.md)에 있고, 정션으로 herdr-app에 연결합니다. 구성, 사용법, 설치는 해당 문서를 참고하세요.
+같은 볼트를 herdr-app 창의 모달로도 쓸 수 있습니다. 볼트 트리, 검색, 이름 바꾸기와 삭제, Markdown 읽기, `Ctrl+S` 편집을 지원합니다. 소스는 [`mods/herdr-obsidian/`](mods/herdr-obsidian/RECIPE.md)에 있고, 정션으로 herdr-app에 연결합니다. 구성, 사용법, 설치는 해당 문서를 참고하세요.
 
 ## 요구 사항
 

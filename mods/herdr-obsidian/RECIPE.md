@@ -1,56 +1,77 @@
-# herdr-obsidian
+# herdr-obsidian (herdr-app mod)
 
-Open the palette and run `herdr-obsidian: open` to browse, search, read and edit the notes of an Obsidian vault in a popup. The vaults are the ones Obsidian already knows about, plus any folder you add. Notes are plain Markdown files, so any folder works.
+A modal for the herdr-app window that browses, searches, reads and edits the notes of an Obsidian vault. It is separate from the terminal app in the repo root (`herdr-obsidian.exe`): the mod works on the vault folder itself and does not start that program.
+
+Open the palette and run `herdr-obsidian: open` (or `herdr-app do mod.open --name herdr-obsidian`).
 
 ![herdr-obsidian](preview.png)
 
+## Files
+
+- `mod.json`: the mod manifest. `place: "none"`, `overlay: { kind: "popup", width: 960, height: 600 }`, one palette entry (`herdr-obsidian: open`, command `mod.open`, args `{ "name": "herdr-obsidian" }`).
+- `main.js`: the whole view, one class `ObsidianView extends View`. Imports `View`, `div`, `svg` from `gpui-kit`; `v_flex`, `h_flex`, `ScrollHandle`, `TextView`, `EditorState`, `Editor`, `Input`, `InputState` from `gpui-base`; `exec`, `readTextFile`, `writeTextFile`, `pickFolder`, `shared`, `setShared`, `theme`, `props`, `closeOverlay` from `herdr`.
+- `preview.png`: the 1600 × 1000 cover shown above.
+- `gpui-kit.d.ts`, `jsconfig.json`: written by herdr-app. Git ignores them; do not edit them.
+
+Nothing else is needed. There is no build step for the mod.
+
 ## What you see
 
-A popup, 960 px wide and 600 px high, centered over the window.
+A popup, 960 px wide and 600 px high, centred over the window.
 
-- **Header** (top): on the left, the vault's name (or "no vault") in grey under the title. On the right, icon buttons in this order: add vault folder, new note, new folder, refresh, settings, and the explorer toggle.
-- **Explorer** (left column, collapsible to a narrow rail with an expand button and the vault icon): the folder tree of the chosen vault, folders first, with their notes below. A search field at its top filters note names; an empty query returns to the tree. "No matching notes" shows when nothing fits.
-- **Note area** (right side): the Markdown note, shown as formatted text. Above it, the note's name and a status line. Before a note is picked it shows "Select a note in the explorer to read it".
-- **Editor**: the same note as plain Markdown text in an input, opened with the edit icon. A Save button appears when the text is changed (dirty). If the file changed on disk, two more buttons appear: Reload (take the disk text) and Overwrite (keep the editor text and write it).
-- **Settings panel** (under the header, toggled with the settings icon): a button per known vault (the open one is highlighted), and a "+ Add folder" button.
-- **Context menu** on a note or folder: Open, Reveal (opens Explorer on the file), Copy path, New note, New folder, Rename, and Delete (asks for a second click: "Click again to delete").
-- **Colors**: from the herdr theme (`theme()`): popover background, muted text for paths and status, accent for the selected vault.
+- **Header**: the logo tile, "herdr-obsidian" and the vault's folder name (or "no vault") under it. On the right: a Connected / Disconnected pill, then icon buttons Refresh, Add vault folder, Vaults (settings), and Close. Each has a tooltip.
+- **Settings panel**: under the header, opened with the Vaults button. One button per known vault (the open one is highlighted) and a "+ Add folder" button.
+- **Explorer** (left): a toolbar with the folder name, New note and New folder buttons, and a collapse button. Below it, a search box ("Search notes") and the vault tree, folders first. Search replaces the tree with a flat list of matching note names, or "No matching notes". Collapsed, the explorer is a narrow rail with the expand button and a folder icon. Drag the divider to resize it.
+- **Viewer** (right): the note's title (with "  ●" when there are unsaved changes), a status line, and the note as rendered Markdown. Before a note is picked it shows "Your knowledge space" and "Select a note in the explorer to read it".
+- **Editor**: the Edit icon switches the viewer to a Markdown text editor. Save appears when the text is changed. If the file changed on disk, Reload (take the disk text) and Overwrite (write the editor text) appear.
+- **Context menu** on a note or folder: Open, New note here, New folder here, Rename, Delete, Copy path, Show in Explorer. Delete asks for a second click ("Click again to delete").
+- **Colours**: from `theme()`. Accent blue for the selected vault and links, yellow for folders, green for the Connected dot.
 
 ## How it behaves
 
-- **Opening**: reads Obsidian's vault list, adds any folders you added before, and opens the last vault you used (kept in shared state). With no vault, it shows "no vault" and asks you to add a folder.
-- **Choosing a vault**: from the settings panel. The choice is kept for the next open.
-- **Adding a folder**: opens a folder picker ("Choose an Obsidian vault folder"). The folder is added to the list and kept.
-- **Clicking a note**: shows it. **Edit icon**: opens the editor. **Ctrl+S**: saves the open note while editing. A conflict (the file changed on disk) shows Reload and Overwrite instead of saving over the disk text silently.
+- **Opening**: reads Obsidian's vault list plus the folders added before, and opens the last vault used. With no vault it shows "no vault".
+- **Choosing a vault**: from the settings panel. The choice is kept in shared state (`obsidian-vault`).
+- **Adding a folder**: a folder picker ("Choose an Obsidian vault folder"). The folder is kept in `obsidian-extra-vaults`.
+- **Opening a note**: click it in the tree or in search results. Unsaved edits are saved first; if that save fails, the note stays open.
+- **Saving**: Ctrl+S in the editor (the key event is `cmd-s`, which the typings use on every platform). A save that finds the file changed on disk stops and offers Reload or Overwrite.
+- **New note**: creates `Untitled.md` (or `Untitled 2.md`, ...) in the chosen folder with a `# <title>` line, then opens it. **New folder**: creates a folder in the chosen place.
+- **Rename**: an inline field. Names with `/ : * ? " < > |` are refused. Open notes and expanded folders follow the new path.
+- **Delete**: a second click. Files and folders go to the Recycle Bin, not to permanent deletion.
 - **Escape**: cancels a rename if one is open; otherwise closes the popup.
-- **Creating**: a new note is named "Untitled …" and starts with a title line; a new folder is created in the chosen place.
-- **Deleting**: needs a second click on the Delete item.
-- **Searching**: looks at note names only, under the vault.
 
-## Built from
+## Install
 
-- **mod.json**: `place: "none"`, `overlay: { kind: "popup", width: 960, height: 600 }`, one palette entry: title `herdr-obsidian: open`, command `mod.open`, args `{ "name": "herdr-obsidian" }`, words `herdr-obsidian obsidian vault notes`.
-- **main.js** imports `View`, `div`, `svg` from `gpui-kit`; `exec`, `readTextFile`, `writeTextFile`, `pickFolder`, `shared`, `setShared`, `theme`, `props`, `closeOverlay` from `herdr`.
-- **Vault list**: `readTextFile` on Obsidian's `obsidian.json` in `%APPDATA%\obsidian\` (resolved with `exec powershell` `Join-Path $env:APPDATA ...`). Its `vaults` entries give the paths.
-- **Shared state keys**: `obsidian-vault` (last vault), `obsidian-extra-vaults` (folders you added).
-- **Files**: read and written with `readTextFile` and `writeTextFile`. New notes are created with `writeTextFile` and a title line.
-- **Programs run with `exec`**: `powershell` for listing folders and modification times, creating folders, copying text to the clipboard (`Set-Clipboard`), and renaming or deleting; `explorer.exe /select,<path>` for Reveal.
-- **Shipped mods used**: none.
-- **Art**: no images; the icons are `svg` glyphs from the herdr icon set.
+herdr-app reads mods from `%USERPROFILE%\.config\herdr-app\mods\<name>\`. The installed folder must be a junction to this repo, so edits land in the repo:
+
+```powershell
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.config\herdr-app\mods\herdr-obsidian" -Target "C:\work\app\herdr-obsidian\mods\herdr-obsidian"
+```
+
+If the folder already exists as a junction to an old path, remove the link first with `[System.IO.Directory]::Delete($link, $false)` (this removes only the link). Do not use `Remove-Item -Recurse` on it: that would delete the repo files.
+
+## Requirements
+
+- herdr-app on Windows
+- Obsidian is optional. Folders added with "+ Add folder" work without it.
+- PowerShell (used to read the vault list, list and change files, and copy to the clipboard)
 
 ## Watch out
 
-- **The mod reads and writes your notes** and runs `powershell` and `explorer.exe`. Tell the person this before adding it. It only touches the vault folders you chose, but a delete removes the file.
-- **Windows only as written**: the vault list is found through `%APPDATA%\obsidian\obsidian.json`, and the commands are PowerShell. macOS and Linux paths and commands are not handled; the mod will show "no vault" there.
-- **Conflicts**: edits in the popup are not merged with changes made in Obsidian at the same time. Use Reload or Overwrite when the conflict appears.
-- **Keys**: the save shortcut is Ctrl+S while editing. It does nothing while viewing.
-- **Build check**: `herdr-app check <mod folder>` must pass before the mod is used.
+- **The mod reads and writes your notes.** It runs `powershell` (listing, creating, renaming, deleting, clipboard, modification times) and `explorer.exe` for Show in Explorer. Tell the person this before adding it. It only touches the vault folders the person chose.
+- **Windows only as written.** The vault list is found through `%APPDATA%\obsidian\obsidian.json` and the file operations are PowerShell. On macOS and Linux it shows "no vault" and its file operations fail.
+- **Conflicts**: edits in the popup are not merged with changes made in Obsidian at the same time. Use Reload or Overwrite.
+- **`Ctrl+S` only works while editing.** It does nothing in the viewer.
+
+## Check
+
+- `herdr-app check mods/herdr-obsidian` (from the repo root) must print `check passed`. It runs the mod once; it also runs `powershell`, which is expected.
+- The terminal app's unit tests run with `cargo test` from the repo root. They do not cover the mod.
 
 ## Done when
 
-- `herdr-app check` on the mod folder passes.
-- Opening the palette item shows the vault list from Obsidian; choosing a vault shows its folders and notes.
-- Clicking a note shows it; the edit icon opens the editor; editing and Ctrl+S saves the file, which then shows the new text on disk.
-- Adding a folder with "+ Add folder" makes it appear in the settings list and it stays after reopening the popup.
-- Creating a note and then deleting it (second click) leaves the vault as it was.
+- `herdr-app check mods/herdr-obsidian` passes.
+- The palette item opens the popup and shows the vault list from Obsidian; choosing a vault shows its folders and notes.
+- Clicking a note shows it; Edit opens the editor; editing and Ctrl+S writes the file, and the disk text matches.
+- "+ Add folder" adds a folder that is still listed after the popup is reopened.
+- Creating a note and deleting it (second click) leaves the vault as it was.
 - Escape closes the popup.

@@ -51,7 +51,7 @@ On Windows, append `-windows` to the action ID. In the app, `Ctrl+O` opens a fol
 
 ## herdr-app mode
 
-The same vault is also available as a modal in the herdr-app window: a vault tree, search, rename and delete, Markdown reading, and editing with `Ctrl+S`. Its source is in [`herdr-app/`](herdr-app/README.md), and it is linked into herdr-app with a junction. See that page for layout, usage, and installation.
+The same vault is also available as a modal in the herdr-app window: a vault tree, search, rename and delete, Markdown reading, and editing with `Ctrl+S`. Its source is in [`mods/herdr-obsidian/`](mods/herdr-obsidian/RECIPE.md), and it is linked into herdr-app with a junction. See that page for layout, usage, and installation.
 
 ## Requirements
 
