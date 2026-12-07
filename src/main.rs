@@ -3,6 +3,8 @@ mod editor;
 mod files;
 mod i18n;
 mod tree;
+#[cfg(test)]
+mod testutil;
 mod ui;
 mod vaults;
 
@@ -883,6 +885,7 @@ fn handle_mouse(app: &mut App, m: MouseEvent) {
 #[cfg(test)]
 mod tests {
     use super::{col_at, resolve_folder, App};
+    use crate::testutil::scratch;
     use crate::editor::Editor;
     use crate::i18n::t;
     use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -890,9 +893,7 @@ mod tests {
 
     /// App with a dirty note whose folder was deleted, so every save fails.
     fn app_with_failing_save(tag: &str) -> App {
-        let dir = std::env::temp_dir().join(format!("ho-fail-{tag}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
+        let dir = scratch(&format!("fail-{tag}"));
         let path = dir.join("n.md");
         fs::write(&path, "a").unwrap();
         let mut app = App::new(vec![dir.clone()], 0);
@@ -936,8 +937,7 @@ mod tests {
 
     #[test]
     fn resolve_folder_stays_inside_vault() {
-        let vault = std::env::temp_dir().join(format!("ho-folder-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&vault);
+        let vault = scratch("folder");
         fs::create_dir_all(vault.join("Projects").join("Sub")).unwrap();
 
         assert_eq!(resolve_folder(&vault, "  ").unwrap(), vault);
@@ -963,8 +963,7 @@ mod tests {
 
     #[test]
     fn resolve_folder_allows_absolute_path_outside_vault() {
-        let base = std::env::temp_dir().join(format!("ho-abs-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&base);
+        let base = scratch("abs");
         let vault = base.join("vault");
         let outside = base.join("elsewhere");
         fs::create_dir_all(&vault).unwrap();
@@ -982,9 +981,7 @@ mod tests {
 
     #[test]
     fn external_change_blocks_save_until_forced() {
-        let dir = std::env::temp_dir().join(format!("ho-conflict-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
+        let dir = scratch("conflict");
         let path = dir.join("n.md");
         fs::write(&path, "a").unwrap();
         let mut app = App::new(vec![dir.clone()], 0);

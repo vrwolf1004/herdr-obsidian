@@ -123,13 +123,7 @@ fn utc_stamp(now: SystemTime) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn temp_dir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("ho-files-{tag}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        dir
-    }
+    use crate::testutil::scratch;
 
     #[test]
     fn note_name_adds_md_and_rejects_bad_names() {
@@ -145,7 +139,7 @@ mod tests {
 
     #[test]
     fn create_note_never_overwrites() {
-        let dir = temp_dir("create");
+        let dir = scratch("files-create");
         let path = create_note(&dir, "a.md").unwrap();
         fs::write(&path, "keep me").unwrap();
         assert_eq!(
@@ -158,7 +152,7 @@ mod tests {
 
     #[test]
     fn rename_refuses_existing_target() {
-        let dir = temp_dir("rename");
+        let dir = scratch("files-rename");
         let a = create_note(&dir, "a.md").unwrap();
         create_note(&dir, "b.md").unwrap();
         assert_eq!(
@@ -174,7 +168,7 @@ mod tests {
 
     #[test]
     fn create_folder_refuses_existing_name() {
-        let dir = temp_dir("folder");
+        let dir = scratch("files-folder");
         let made = create_folder(&dir, "Inbox").unwrap();
         assert!(made.is_dir());
         assert!(create_folder(&dir, "Inbox")
@@ -195,7 +189,7 @@ mod tests {
 
     #[test]
     fn trash_moves_note_and_renames_on_clash() {
-        let root = temp_dir("trash");
+        let root = scratch("files-trash");
         let now = UNIX_EPOCH + std::time::Duration::from_secs(951_782_400);
         let first = create_note(&root, "a.md").unwrap();
         let moved = trash_note(&root, &first, now).unwrap();

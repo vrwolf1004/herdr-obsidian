@@ -51,6 +51,7 @@ pub fn save(path: &Path, cfg: &Config) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testutil::scratch;
 
     #[test]
     fn parses_vaults_list() {
@@ -78,7 +79,7 @@ mod tests {
 
     #[test]
     fn save_then_load_roundtrip_keeps_windows_paths() {
-        let dir = std::env::temp_dir().join(format!("ho-config-{}", std::process::id()));
+        let dir = scratch("config");
         let path = dir.join("config.toml");
         let cfg = Config {
             vaults: vec![PathBuf::from(r"C:\work\obsidian\herdr_test")],

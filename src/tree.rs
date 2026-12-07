@@ -104,11 +104,11 @@ fn collect(dir: &Path, depth: usize, expanded: &HashSet<PathBuf>, out: &mut Vec<
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testutil::scratch;
 
     #[test]
     fn parent_index_walks_up_levels() {
-        let dir = std::env::temp_dir().join(format!("ho-parent-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
+        let dir = scratch("parent");
         fs::create_dir_all(dir.join("A").join("B")).unwrap();
         fs::write(dir.join("A").join("B").join("n.md"), "").unwrap();
         let mut tree = Tree::new(dir.clone());
@@ -124,8 +124,7 @@ mod tests {
 
     #[test]
     fn lists_folders_first_and_skips_hidden() {
-        let dir = std::env::temp_dir().join(format!("ho-tree-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
+        let dir = scratch("tree");
         fs::create_dir_all(dir.join("Projects")).unwrap();
         fs::create_dir_all(dir.join(".obsidian")).unwrap();
         fs::write(dir.join("b.md"), "").unwrap();

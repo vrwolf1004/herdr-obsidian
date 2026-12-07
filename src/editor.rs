@@ -203,6 +203,7 @@ fn byte_index(s: &str, char_idx: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testutil::scratch;
 
     fn buf(text: &str) -> Editor {
         Editor {
@@ -245,9 +246,7 @@ mod tests {
 
     #[test]
     fn write_atomic_replaces_content_and_leaves_no_temp() {
-        let dir = std::env::temp_dir().join(format!("ho-atomic-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
+        let dir = scratch("atomic");
         let path = dir.join("n.md");
         fs::write(&path, "old").unwrap();
 
