@@ -34,12 +34,16 @@ Press `Ctrl+H` in the app to see this list in a popup.
 | `Ctrl+S` | Save now (also overwrites a file changed on disk) |
 | `Ctrl+Q` | Save and quit |
 | `Ctrl+H` | Show or hide the shortcut list |
+| `Ctrl+E` | Add a vault folder to the list (absolute path) |
+| `Ctrl+P` | Toggle the Markdown preview (read-only, editor open) |
 | `Esc` | Switch focus (vaults → list → editor); close a prompt or popup |
 | `↑` `↓` | Move in the vault list or the folder/note list |
 | `Enter` / `→` | Open a note, expand a folder, or switch to the selected vault |
 | `Delete` | In the vault list: remove the selected vault from the list (the folder is kept; `y` to confirm) |
 | `←` | Collapse an open folder; otherwise move to the parent folder |
 | `r` | Refresh the list |
+| `Tab` (editor) | Type 4 spaces |
+| `PgUp` / `PgDn` | Move the cursor 10 lines (editor) |
 | Mouse | Click to select or place the cursor; wheel to scroll |
 
 Shortcut letters are matched as English keys. With a Korean input method on, a letter key may not match; switch to English input first.
@@ -77,6 +81,10 @@ cargo test
 cargo clippy --all-targets
 cargo fmt --check
 ```
+
+## herdr-app mode
+
+The same vault also opens as a modal in the herdr-app window. Its source is `mods/herdr-obsidian/` and its layout, install steps and checks are in [mods/herdr-obsidian/RECIPE.md](../mods/herdr-obsidian/RECIPE.md).
 
 ## Build and run
 

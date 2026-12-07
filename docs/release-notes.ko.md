@@ -2,6 +2,17 @@
 
 [English](release-notes.md)
 
+## 0.7.0
+
+- herdr-app 모드(`mods/herdr-obsidian/`): `Ctrl+S` 저장, 제목의 변경 표시, 저장 충돌 시 다시 읽기·덮어쓰기 선택.
+- 모드 아이콘 버튼에 호버 효과와 툴팁 추가.
+- Obsidian 볼트 목록 경로를 고정값이 아니라 실행할 때 `%APPDATA%\obsidian\obsidian.json`에서 읽습니다.
+
+## 0.6.0
+
+- herdr-app 모드 추가 (처음에는 `herdr-app/` 폴더, 이후 `mods/herdr-obsidian/`으로 이동).
+- 볼트 목록에서 `Delete`로 볼트 빼기 (`y`로 확인), 볼트 폴더 추가(`Ctrl+E`), Markdown 미리보기(`Ctrl+P`).
+
 ## 0.5.0
 
 - 볼트 목록(오른쪽 위): 볼트는 `config.toml`에서 읽습니다. `↑`/`↓`로 고르고 `Enter`로 전환합니다.

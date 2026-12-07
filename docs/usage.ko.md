@@ -34,12 +34,16 @@ vaults = ['C:\work\obsidian\herdr_test', 'C:\work\obsidian\test']
 | `Ctrl+S` | 바로 저장 (디스크에서 바뀐 파일도 덮어씀) |
 | `Ctrl+Q` | 저장 후 종료 |
 | `Ctrl+H` | 단축키 목록 열기/닫기 |
+| `Ctrl+E` | 볼트 폴더를 목록에 추가 (절대 경로) |
+| `Ctrl+P` | Markdown 미리보기 켜기/끄기 (읽기 전용, 편집기가 열려 있을 때) |
 | `Esc` | 포커스 전환 (볼트 → 목록 → 편집기), 입력줄·팝업 닫기 |
 | `↑` `↓` | 볼트 목록 또는 폴더·노트 목록 이동 |
 | `Enter` / `→` | 노트 열기, 폴더 펼치기, 선택한 볼트로 전환 |
 | `Delete` | 볼트 목록에서 선택한 볼트를 목록에서 뺌 (폴더는 유지, `y`로 확인) |
 | `←` | 펼쳐진 폴더 접기, 아니면 상위 폴더로 이동 |
 | `r` | 목록 새로고침 |
+| `Tab` (편집기) | 공백 4칸 입력 |
+| `PgUp` / `PgDn` | 커서를 10줄씩 이동 (편집기) |
 | 마우스 | 클릭으로 선택·커서 이동, 휠로 스크롤 |
 
 단축키 글자는 영문 키로 인식합니다. 한글 입력 상태에서는 글자 키가 동작하지 않을 수 있으니 영문으로 바꿔 쓰세요.
@@ -77,6 +81,10 @@ cargo test
 cargo clippy --all-targets
 cargo fmt --check
 ```
+
+## herdr-app 모드
+
+같은 볼트를 herdr-app 창의 모달로도 열 수 있습니다. 소스는 `mods/herdr-obsidian/`에 있고, 구성·설치·확인 방법은 [mods/herdr-obsidian/RECIPE.md](../mods/herdr-obsidian/RECIPE.md)에 있습니다.
 
 ## 빌드와 실행
 

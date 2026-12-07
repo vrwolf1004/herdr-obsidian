@@ -2,6 +2,17 @@
 
 [한국어](release-notes.ko.md)
 
+## 0.7.0
+
+- herdr-app mode (`mods/herdr-obsidian/`): save with `Ctrl+S`, changed-mark on the title, and reload/overwrite on a save conflict.
+- Hover effects and tooltips on the mode's icon buttons.
+- Vault list path is read from `%APPDATA%\obsidian\obsidian.json` at run time, not hard-coded.
+
+## 0.6.0
+
+- herdr-app mode added (`herdr-app/` folder, later moved to `mods/herdr-obsidian/`).
+- Vault list (`Delete` removes a vault from the list, `y` to confirm), add vault folder (`Ctrl+E`), Markdown preview (`Ctrl+P`).
+
 ## 0.5.0
 
 - Vault list (top right): vaults come from `config.toml`; switch with `↑`/`↓` and `Enter`.
