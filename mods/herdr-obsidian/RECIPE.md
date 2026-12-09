@@ -6,15 +6,6 @@ Open the palette and run `herdr-obsidian: open` (or `herdr-app do mod.open --nam
 
 ![herdr-obsidian](preview.png)
 
-## Files
-
-- `mod.json`: the mod manifest. `place: "none"`, `overlay: { kind: "popup", width: 960, height: 600 }`, one palette entry (`herdr-obsidian: open`, command `mod.open`, args `{ "name": "herdr-obsidian" }`).
-- `main.js`: the whole view, one class `ObsidianView extends View`. Imports `View`, `div`, `svg` from `gpui-kit`; `v_flex`, `h_flex`, `ScrollHandle`, `TextView`, `EditorState`, `Editor`, `Input`, `InputState` from `gpui-base`; `exec`, `readTextFile`, `writeTextFile`, `pickFolder`, `shared`, `setShared`, `theme`, `props`, `closeOverlay` from `herdr`.
-- `preview.png`: the 1600 × 1000 cover shown above.
-- `gpui-kit.d.ts`, `jsconfig.json`: written by herdr-app. Git ignores them; do not edit them.
-
-Nothing else is needed. There is no build step for the mod.
-
 ## What you see
 
 A popup, 960 px wide and 600 px high, centred over the window.
@@ -38,6 +29,15 @@ A popup, 960 px wide and 600 px high, centred over the window.
 - **Rename**: an inline field. Names with `/ : * ? " < > |` are refused. Open notes and expanded folders follow the new path.
 - **Delete**: a second click. Files and folders go to the Recycle Bin, not to permanent deletion.
 - **Escape**: cancels a rename if one is open; otherwise closes the popup.
+
+## Built from
+
+- `mod.json`: the mod manifest. `place: "none"`, `overlay: { kind: "popup", width: 960, height: 600 }`, one palette entry (`herdr-obsidian: open`, command `mod.open`, args `{ "name": "herdr-obsidian" }`).
+- `main.js`: the whole view, one class `ObsidianView extends View`. Imports `View`, `div`, `svg` from `gpui-kit`; `v_flex`, `h_flex`, `ScrollHandle`, `TextView`, `EditorState`, `Editor`, `Input`, `InputState` from `gpui-base`; `exec`, `readTextFile`, `writeTextFile`, `pickFolder`, `shared`, `setShared`, `theme`, `props`, `closeOverlay` from `herdr`.
+- `preview.png`: the 1600 × 1000 cover shown above.
+- `gpui-kit.d.ts`, `jsconfig.json`: written by herdr-app. Git ignores them; do not edit them.
+
+Nothing else is needed. There is no build step for the mod.
 
 ## Install
 
