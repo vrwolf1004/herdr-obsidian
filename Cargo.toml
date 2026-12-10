@@ -1,6 +1,6 @@
 [package]
 name = "herdr-obsidian"
-version = "0.7.0"
+version = "0.7.1"
 edition = "2021"
 description = "Browse, read, write and search an Obsidian vault in a herdr pane"
 license = "MIT"

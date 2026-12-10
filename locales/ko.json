@@ -1,4 +1,5 @@
 {
+  "msg.quit_confirm": "종료할까요? y 를 누르면 종료, 다른 키는 취소",
   "_meta.status": "primary (작성자 기준 한국어 원문)",
   "hint.help": " Ctrl+H 단축키 ",
   "status.default": "Ctrl+O 폴더 · Ctrl+N 새 노트 · Ctrl+T 이름 변경 · Ctrl+D 삭제 · Ctrl+S 저장 · Ctrl+Q 종료",

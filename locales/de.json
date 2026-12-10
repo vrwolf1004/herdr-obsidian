@@ -1,4 +1,5 @@
 {
+  "msg.quit_confirm": "Beenden? y zum Beenden, andere Taste zum Bleiben",
   "_meta.status": "ENTWURF (nicht von Muttersprachlern geprüft)",
   "hint.help": " Ctrl+H Tastenkürzel ",
   "status.default": "Ctrl+O Ordner · Ctrl+N neue Notiz · Ctrl+T umbenennen · Ctrl+D Papierkorb · Ctrl+S speichern · Ctrl+Q beenden",

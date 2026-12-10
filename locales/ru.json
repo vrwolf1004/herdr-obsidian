@@ -1,4 +1,5 @@
 {
+  "msg.quit_confirm": "Выйти? y — выход, любая другая клавиша — остаться",
   "_meta.status": "DRAFT (не проверено носителем языка)",
   "hint.help": " Ctrl+H горячие клавиши ",
   "status.default": "Ctrl+O папка · Ctrl+N новая заметка · Ctrl+T переименовать · Ctrl+D в корзину · Ctrl+S сохранить · Ctrl+Q выход",

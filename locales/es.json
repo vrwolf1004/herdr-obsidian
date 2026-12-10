@@ -1,4 +1,5 @@
 {
+  "msg.quit_confirm": "¿Salir? Pulsa y para salir, otra tecla para quedarte",
   "_meta.status": "BORRADOR (no revisado por un hablante nativo)",
   "hint.help": " Ctrl+H atajos ",
   "status.default": "Ctrl+O carpeta · Ctrl+N nueva nota · Ctrl+T renombrar · Ctrl+D papelera · Ctrl+S guardar · Ctrl+Q salir",

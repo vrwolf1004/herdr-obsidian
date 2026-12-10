@@ -92,6 +92,8 @@ pub struct App {
     pub retry_at: Option<Instant>,
     /// Ctrl+Q was pressed while saving failed; a second Ctrl+Q quits without saving.
     pub quit_armed: bool,
+    /// Ctrl+Q was pressed: the next key decides, `y` quits, anything else cancels.
+    pub confirm_quit: bool,
     /// Shortcut list popup (Ctrl+H). While open it takes all keys except Esc / Ctrl+H.
     pub help_open: bool,
 }
@@ -121,6 +123,7 @@ impl App {
             quit: false,
             retry_at: None,
             quit_armed: false,
+            confirm_quit: false,
             help_open: false,
         }
     }
@@ -583,6 +586,16 @@ impl App {
         }
     }
 
+    /// Saves and quits. A failed save only arms the quit: a second request quits without saving.
+    fn request_quit(&mut self) {
+        if self.save_now() || self.quit_armed {
+            self.quit = true;
+        } else {
+            self.quit_armed = true;
+            self.status = t("msg.quit_armed", &[]);
+        }
+    }
+
     fn editor_key(&mut self, key: KeyEvent) {
         // Preview is read-only: only cursor movement goes through.
         let moves_only = self.preview;
@@ -762,9 +775,19 @@ fn is_help_key(key: &KeyEvent) -> bool {
 }
 
 fn handle_key(app: &mut App, key: KeyEvent) {
-    let is_quit = key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('q');
-    if !is_quit {
+    // Ctrl+C quits like Ctrl+Q: the terminal is in raw mode, so it never arrives as an interrupt.
+    let is_quit = key.modifiers.contains(KeyModifiers::CONTROL)
+        && matches!(key.code, KeyCode::Char('q') | KeyCode::Char('c'));
+    // The answer to the quit question (y or not) does not disarm a quit that is already armed.
+    if !is_quit && !app.confirm_quit {
         app.quit_armed = false;
+    }
+    if app.confirm_quit {
+        app.confirm_quit = false;
+        if matches!(key.code, KeyCode::Char('y') | KeyCode::Char('Y')) {
+            app.request_quit();
+        }
+        return;
     }
     if app.confirm_vault.is_some() {
         app.confirm_vault_key(key);
@@ -792,13 +815,13 @@ fn handle_key(app: &mut App, key: KeyEvent) {
     if key.modifiers.contains(KeyModifiers::CONTROL) {
         match key.code {
             KeyCode::Char('q') => {
-                // Saved (or nothing to save), or the user already pressed Ctrl+Q once after a failed save.
-                if app.save_now() || app.quit_armed {
-                    app.quit = true;
-                } else {
-                    app.quit_armed = true;
-                    app.status = t("msg.quit_armed", &[]);
-                }
+                // Ask first; the next key decides (see the confirm_quit check above).
+                app.confirm_quit = true;
+                app.status = t("msg.quit_confirm", &[]);
+                return;
+            }
+            KeyCode::Char('c') => {
+                app.request_quit();
                 return;
             }
             KeyCode::Char('s') => {
@@ -918,10 +941,22 @@ mod tests {
     fn second_ctrl_q_quits_after_failed_save() {
         let mut app = app_with_failing_save("quit");
         let ctrl_q = KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL);
+        let yes = KeyEvent::new(KeyCode::Char('y'), KeyModifiers::NONE);
         super::handle_key(&mut app, ctrl_q);
+        super::handle_key(&mut app, yes);
         assert!(!app.quit && app.quit_armed);
         super::handle_key(&mut app, ctrl_q);
+        super::handle_key(&mut app, yes);
         assert!(app.quit);
+    }
+
+    #[test]
+    fn ctrl_q_asks_and_other_key_cancels() {
+        let mut app = app_with_failing_save("cancel");
+        super::handle_key(&mut app, KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL));
+        assert!(app.confirm_quit);
+        super::handle_key(&mut app, KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(!app.confirm_quit && !app.quit);
     }
 
     #[test]
@@ -929,6 +964,7 @@ mod tests {
         let mut app = app_with_failing_save("disarm");
         let ctrl_q = KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL);
         super::handle_key(&mut app, ctrl_q);
+        super::handle_key(&mut app, KeyEvent::new(KeyCode::Char('y'), KeyModifiers::NONE));
         super::handle_key(&mut app, KeyEvent::new(KeyCode::Up, KeyModifiers::NONE));
         assert!(!app.quit_armed);
         super::handle_key(&mut app, ctrl_q);

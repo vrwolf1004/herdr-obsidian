@@ -1,4 +1,5 @@
 {
+  "msg.quit_confirm": "Quitter ? y pour quitter, une autre touche pour rester",
   "_meta.status": "BROUILLON (non relu par un locuteur natif)",
   "hint.help": " Ctrl+H raccourcis ",
   "status.default": "Ctrl+O dossier · Ctrl+N nouvelle note · Ctrl+T renommer · Ctrl+D corbeille · Ctrl+S enregistrer · Ctrl+Q quitter",

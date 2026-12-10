@@ -1,4 +1,5 @@
 {
+  "msg.quit_confirm": "Quit? Press y to quit, any other key to stay",
   "_meta.status": "primary (reference for all other languages)",
   "hint.help": " Ctrl+H shortcuts ",
   "status.default": "Ctrl+O folder · Ctrl+N new note · Ctrl+T rename · Ctrl+D trash · Ctrl+S save · Ctrl+Q quit",

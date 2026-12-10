@@ -4,7 +4,10 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, TextView, EditorState, Editor, Input, InputState } from "gpui-base";
-import { exec, readTextFile, writeTextFile, pickFolder, shared, setShared, theme, props, closeOverlay } from "herdr";
+import { exec, readTextFile, writeTextFile, pickFolder, shared, setShared, theme, props, closeOverlay, openOverlay } from "herdr";
+
+// Ctrl+Q asks before closing this window; the shipped confirm mod runs the close on Enter.
+const askClose = () => openOverlay({ mod: "confirm", kind: "dialog", props: { title: "Close this window?", detail: "Enter closes it. Esc keeps it open.", command: { name: "overlay.close", args: { id: props().overlay } } } });
 
 // Obsidian keeps its vault list in %APPDATA%\obsidian\obsidian.json (Windows; the forward slash is fine in PowerShell). Resolved at load time, not hard-coded.
 const INDENT = 14; // px per tree level
@@ -357,7 +360,7 @@ export default class ObsidianView extends View {
         .child(iconBtn("obs-refresh", "refresh-cw", (_e, cx) => this.refresh(cx), "Refresh"))
         .child(iconBtn("obs-add", "folder", (_e, cx) => this.addVault(cx), "Add vault folder"))
         .child(iconBtn("obs-settings", "settings", (_e, cx) => { this.showVaults = !this.showVaults; cx.notify(); }, "Vaults"))
-        .child(iconBtn("obs-close", "x", () => closeOverlay(props().overlay), "Close")));
+        .child(iconBtn("obs-close", "x", () => askClose(), "Close")));
 
     // Settings panel: the vault list, shown under the header when Settings is pressed.
     const vaultPanel = this.showVaults ? h_flex().px(14).py(10).gap(6).flex_wrap().border_b_1().border_color(t.border)
@@ -454,7 +457,7 @@ export default class ObsidianView extends View {
 
     const card = v_flex()
       .id("herdr-obsidian").track_focus(this.handle)
-      .on_key_down((e, cx) => { if (e.keystroke === "cmd-s" && this.editing) { this.save(cx); return; } if (e.key === "escape") { if (this.renaming) this.cancelRename(cx); else closeOverlay(props().overlay); } })
+      .on_key_down((e, cx) => { if (e.keystroke === "cmd-s" && this.editing) { this.save(cx); return; } if (e.keystroke === "ctrl-q") return askClose(); if (e.key === "escape" && this.renaming) this.cancelRename(cx); })
       // Window-wide so the drag keeps following the pointer off the divider; a move with no left button ends it.
       .on_window_mouse_move((ev, cx) => {
         if (!this.drag) return;

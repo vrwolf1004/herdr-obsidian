@@ -1,4 +1,5 @@
 {
+  "msg.quit_confirm": "終了しますか？ y で終了、他のキーで取り消し",
   "_meta.status": "下書き (ネイティブによる確認は未実施)",
   "hint.help": " Ctrl+H ショートカット ",
   "status.default": "Ctrl+O フォルダ · Ctrl+N 新規ノート · Ctrl+T 名前変更 · Ctrl+D ゴミ箱 · Ctrl+S 保存 · Ctrl+Q 終了",
