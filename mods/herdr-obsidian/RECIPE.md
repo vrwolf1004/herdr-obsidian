@@ -10,7 +10,7 @@ Open the palette and run `herdr-obsidian: open` (or `herdr-app do mod.open --nam
 
 A popup, 960 px wide and 600 px high, centred over the window.
 
-- **Header**: the logo tile, "herdr-obsidian" and the vault's folder name (or "no vault") under it. On the right: a Connected / Disconnected pill, then icon buttons Refresh, Add vault folder, Vaults (settings), and Close. Each has a tooltip.
+- **Header**: the logo tile, "herdr-obsidian" and the vault's folder name (or "no vault") under it. On the right: a Connected / Disconnected pill, then icon buttons Refresh, Add vault folder, Vaults (settings), and Close. Each has a tooltip. Close asks first, in the same confirm window as Ctrl+Q.
 - **Settings panel**: under the header, opened with the Vaults button. One button per known vault (the open one is highlighted) and a "+ Add folder" button.
 - **Explorer** (left): a toolbar with the folder name, New note and New folder buttons, and a collapse button. Below it, a search box ("Search notes") and the vault tree, folders first. Search replaces the tree with a flat list of matching note names, or "No matching notes". Collapsed, the explorer is a narrow rail with the expand button and a folder icon. Drag the divider to resize it.
 - **Viewer** (right): the note's title (with "  ●" when there are unsaved changes), a status line, and the note as rendered Markdown. Before a note is picked it shows "Your knowledge space" and "Select a note in the explorer to read it".
@@ -33,7 +33,8 @@ A popup, 960 px wide and 600 px high, centred over the window.
 ## Built from
 
 - `mod.json`: the mod manifest. `place: "none"`, `overlay: { kind: "popup", width: 960, height: 600 }`, one palette entry (`herdr-obsidian: open`, command `mod.open`, args `{ "name": "herdr-obsidian" }`).
-- `main.js`: the whole view, one class `ObsidianView extends View`. Imports `View`, `div`, `svg` from `gpui-kit`; `v_flex`, `h_flex`, `ScrollHandle`, `TextView`, `EditorState`, `Editor`, `Input`, `InputState` from `gpui-base`; `exec`, `readTextFile`, `writeTextFile`, `pickFolder`, `shared`, `setShared`, `theme`, `props`, `closeOverlay` from `herdr`.
+- `main.js`: the view, one class `ObsidianView extends View`. Its pure helpers come from `core.js`.
+- `core.js`: pure helpers with no herdr or PowerShell calls: `name`, `title`, `ps` (PowerShell quoting), `langOf`, `splitNote`. Imports `View`, `div`, `svg` from `gpui-kit`; `v_flex`, `h_flex`, `ScrollHandle`, `TextView`, `EditorState`, `Editor`, `Input`, `InputState` from `gpui-base`; `exec`, `readTextFile`, `writeTextFile`, `pickFolder`, `shared`, `setShared`, `theme`, `props`, `closeOverlay` from `herdr`.
 - `preview.png`: the 1600 × 1000 cover shown above.
 - `gpui-kit.d.ts`, `jsconfig.json`: written by herdr-app. Git ignores them; do not edit them.
 
@@ -61,6 +62,7 @@ If the folder already exists as a junction to an old path, remove the link first
 - **Windows only as written.** The vault list is found through `%APPDATA%\obsidian\obsidian.json` and the file operations are PowerShell. On macOS and Linux it shows "no vault" and its file operations fail.
 - **Conflicts**: edits in the popup are not merged with changes made in Obsidian at the same time. Use Reload or Overwrite.
 - **`Ctrl+S` only works while editing.** It does nothing in the viewer.
+- **Keys by OS**: `main.js` compares the save key as `cmd-s` and the quit key as `ctrl-q`. How Windows Ctrl+S and macOS Cmd+S/Ctrl+S reach those values is herdr-app's mapping. Only Windows is tested here; macOS is unverified.
 
 ## Check
 

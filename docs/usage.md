@@ -32,11 +32,11 @@ Press `Ctrl+H` in the app to see this list in a popup.
 | `Ctrl+T` | Rename the selected note |
 | `Ctrl+D` | Move the selected note to `.trash/` after confirming with `y` |
 | `Ctrl+S` | Save now (also overwrites a file changed on disk) |
-| `Ctrl+Q` | Save and quit |
-| `Ctrl+H` | Show or hide the shortcut list |
+| `Ctrl+Q` | Ask to quit: `y` saves and quits, any other key cancels |
+| `Ctrl+H` | Open the shortcut list (close it with `Esc`) |
 | `Ctrl+E` | Add a vault folder to the list (absolute path) |
 | `Ctrl+P` | Toggle the Markdown preview (read-only, editor open) |
-| `Esc` | Switch focus (vaults → list → editor); close a prompt or popup |
+| `Esc` | Switch focus (vaults → list → editor); close a prompt, popup or pending question. Esc never closes the app |
 | `↑` `↓` | Move in the vault list or the folder/note list |
 | `Enter` / `→` | Open a note, expand a folder, or switch to the selected vault |
 | `Delete` | In the vault list: remove the selected vault from the list (the folder is kept; `y` to confirm) |
@@ -53,7 +53,7 @@ Shortcut letters are matched as English keys. With a Korean input method on, a l
 - A note is saved 0.8 seconds after the last keystroke.
 - Saving writes a temporary file and renames it, so a note is not left half-written.
 - If a save fails, the status line shows the error and the save is retried every 3 seconds.
-- `Ctrl+Q` with a failed save shows a warning; press `Ctrl+Q` again to quit without saving.
+- If a save fails, `Ctrl+Q` and `y` show a warning instead of quitting. Press `Ctrl+Q` and `y` again to quit without saving.
 - If the file changed on disk after it was opened (Obsidian, a sync client), autosave stops and a warning is shown. `Ctrl+S` overwrites the file with your text.
 - Deleted notes go to `.trash/` under the list root. Names are kept unique with a UTC timestamp (`name.20261112-055806.md`). There is no restore screen; move the file back yourself.
 
@@ -68,9 +68,15 @@ The UI supports en, ko, ru, fr, es, de, ja. The language is chosen in this order
 
 A message missing in the chosen language falls back to English. The ru, fr, es, de, and ja translations are drafts that have not been reviewed by native speakers. See [i18n.md](i18n.md).
 
+## Keys on each OS
+
+- The keys above are terminal keys. `Ctrl+letter` is read the same way on every OS: the app checks the Control modifier only and never Cmd (⌘). On macOS, press Ctrl, not Cmd.
+- Whether a macOS or Linux terminal sends `Ctrl+H` as `Ctrl+H` or as Backspace is unverified. Help opens on either (`is_help_key` in `src/extend/app.rs`).
+- Keys were tested on Windows only. Linux and macOS are unverified.
+
 ## Requirements
 
-- Windows, Linux, or macOS (developed and tested on Windows)
+- Windows, Linux, or macOS (developed and tested on Windows only; Linux and macOS are not verified)
 - herdr 0.9.0 or later
 - Rust (stable), to build
 

@@ -26,13 +26,22 @@ saved: C:\work\obsidian\herdr_test\Projects\plan.md             Ctrl+H 단축키
 
 ## 설치
 
-빌드한 뒤 `herdr plugin link .`으로 플러그인을 연결합니다(`herdr-plugin.toml`은 저장소 루트에 있습니다). 또는 herdr pane에서 바이너리를 직접 실행합니다.
+빌드한 뒤 `herdr plugin link .`으로 플러그인을 연결합니다(`herdr-plugin.toml`은 저장소 루트에 있습니다). 또는 herdr pane에서 바이너리를 직접 실행합니다. 실행 명령은 OS마다 다릅니다(`herdr-plugin.toml`과 같은 경로).
 
 ```sh
 git clone https://github.com/vrwolf1004/herdr-obsidian.git
 cd herdr-obsidian
 cargo build --release
-target/release/herdr-obsidian "C:\work\obsidian\herdr_test"
+```
+
+```powershell
+# Windows
+target\release\herdr-obsidian.exe "C:\work\obsidian\herdr_test"
+```
+
+```sh
+# Linux / macOS (미검증: 빌드와 실행을 해 보지 않았습니다)
+target/release/herdr-obsidian "/home/you/obsidian/herdr_test"
 ```
 
 ## 액션
@@ -49,7 +58,7 @@ Windows에서는 액션 ID 뒤에 `-windows`를 붙입니다. 앱에서 `Ctrl+O`
 
 ## 요구 사항
 
-- Windows, Linux, macOS (개발과 테스트는 Windows에서 했습니다)
+- Windows, Linux, macOS (개발과 테스트는 Windows에서만 했습니다. Linux와 macOS는 미검증입니다)
 - herdr 0.9.0 이상
 - 빌드용 Rust (stable)
 

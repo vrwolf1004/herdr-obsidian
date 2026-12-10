@@ -1,8 +1,8 @@
 use std::env;
 use std::path::{Path, PathBuf};
 
-use crate::config;
-use crate::i18n::t;
+use crate::core::config;
+use crate::core::i18n::t;
 
 /// Load the vault list from the config file.
 /// A vault given on the command line is added to the list (saved to the config file if new)

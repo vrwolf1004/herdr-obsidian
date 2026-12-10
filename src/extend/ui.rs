@@ -5,8 +5,8 @@ use ratatui::widgets::{Block, Clear, Paragraph, Wrap};
 use ratatui::Frame;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-use crate::i18n::t;
-use crate::{App, Focus, PromptKind};
+use crate::core::i18n::t;
+use crate::extend::app::{App, Focus, PromptKind};
 
 const RIGHT_WIDTH: u16 = 48;
 

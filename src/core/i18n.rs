@@ -12,19 +12,19 @@
 use serde_json::{Map, Value};
 use std::sync::OnceLock;
 
-use crate::config;
+use crate::core::config;
 
 const DEFAULT: &str = "en";
 
 /// Language code and file. Every supported language is listed here.
 const LOCALES: [(&str, &str); 7] = [
-    ("en", include_str!("../locales/en.json")),
-    ("ko", include_str!("../locales/ko.json")),
-    ("ru", include_str!("../locales/ru.json")),
-    ("fr", include_str!("../locales/fr.json")),
-    ("es", include_str!("../locales/es.json")),
-    ("de", include_str!("../locales/de.json")),
-    ("ja", include_str!("../locales/ja.json")),
+    ("en", include_str!("../../locales/en.json")),
+    ("ko", include_str!("../../locales/ko.json")),
+    ("ru", include_str!("../../locales/ru.json")),
+    ("fr", include_str!("../../locales/fr.json")),
+    ("es", include_str!("../../locales/es.json")),
+    ("de", include_str!("../../locales/de.json")),
+    ("ja", include_str!("../../locales/ja.json")),
 ];
 
 type Messages = Map<String, Value>;

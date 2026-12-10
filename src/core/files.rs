@@ -3,7 +3,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::i18n::t;
+use crate::core::i18n::t;
 
 /// Check a file or folder name typed by the user (trimmed). Rejects names that would
 /// escape the folder or that Windows forbids.

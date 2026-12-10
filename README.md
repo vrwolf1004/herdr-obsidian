@@ -35,10 +35,16 @@ cargo build --release
 herdr plugin link .
 ```
 
-Or run the binary directly in a herdr pane:
+Or run the binary directly in a herdr pane. The command depends on the OS (the same paths as `herdr-plugin.toml`):
+
+```powershell
+# Windows
+target\release\herdr-obsidian.exe "C:\work\obsidian\herdr_test"
+```
 
 ```sh
-target/release/herdr-obsidian "C:\work\obsidian\herdr_test"
+# Linux / macOS (not verified: not built or run there)
+target/release/herdr-obsidian "/home/you/obsidian/herdr_test"
 ```
 
 ## Actions
@@ -55,7 +61,7 @@ The same vault is also available as a modal in the herdr-app window: a vault tre
 
 ## Requirements
 
-- Windows, Linux, or macOS (developed and tested on Windows)
+- Windows, Linux, or macOS (developed and tested on Windows only; Linux and macOS are not verified)
 - herdr 0.9.0 or later
 - Rust (stable), to build
 

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::i18n::t;
+use crate::core::i18n::t;
 
 /// Config file contents. `vaults` is the list shown in the vault panel, in order.
 #[derive(Serialize, Deserialize, Default, Debug, PartialEq)]

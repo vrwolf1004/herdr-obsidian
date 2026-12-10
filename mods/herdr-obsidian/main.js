@@ -5,6 +5,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, TextView, EditorState, Editor, Input, InputState } from "gpui-base";
 import { exec, readTextFile, writeTextFile, pickFolder, shared, setShared, theme, props, closeOverlay, openOverlay } from "herdr";
+import { name, title, ps, langOf, splitNote } from "./core.js";
 
 // Ctrl+Q asks before closing this window; the shipped confirm mod runs the close on Enter.
 const askClose = () => openOverlay({ mod: "confirm", kind: "dialog", props: { title: "Close this window?", detail: "Enter closes it. Esc keeps it open.", command: { name: "overlay.close", args: { id: props().overlay } } } });
@@ -14,14 +15,6 @@ const INDENT = 14; // px per tree level
 const ACCENT = "#2f6fdb"; // blue accent for selection and links
 const FOLDER = "#d9a300"; // warm yellow for folders
 const OK = "#2fa36b"; // connected dot
-
-// Last path segment, for a short label.
-const name = (p) => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
-// Name without its .md extension, for titles.
-const title = (p) => name(p).replace(/\.md$/i, "");
-
-// Quotes a value for a PowerShell single-quoted string.
-const ps = (s) => "'" + s.replace(/'/g, "''") + "'";
 
 export default class ObsidianView extends View {
   init(_props, cx) {
@@ -575,28 +568,6 @@ export default class ObsidianView extends View {
     if (!this.current) return this.root;
     return this.current.slice(0, this.current.lastIndexOf("/")) || this.root;
   }
-}
-
-// Editor language names for fenced code. Aliases map to the names Editor knows; anything else is shown as plain text.
-const LANG_ALIAS = { js: "javascript", ts: "typescript", py: "python", sh: "bash" };
-const LANG_OK = ["bash", "javascript", "typescript", "python", "rust", "json", "markdown"];
-const langOf = (lang) => { const l = LANG_ALIAS[lang] ?? lang; return LANG_OK.includes(l) ? l : undefined; };
-
-// Splits a note into Markdown runs and fenced code blocks. Code blocks are shown in read-only Editors, which colour them.
-function splitNote(text) {
-  const out = [];
-  let md = [], code = null, lang = "";
-  const flush = () => { if (md.length) { out.push({ kind: "md", text: md.join("\n") }); md = []; } };
-  for (const line of text.split(/\r?\n/)) {
-    const fence = line.match(/^\s*```\s*([\w-]*)\s*$/);
-    if (fence && code === null) { flush(); code = []; lang = fence[1].toLowerCase(); }
-    else if (fence) { out.push({ kind: "code", lang, text: code.join("\n") }); code = null; }
-    else if (code !== null) code.push(line);
-    else md.push(line);
-  }
-  if (code !== null) out.push({ kind: "code", lang, text: code.join("\n") }); // a fence never closed: the rest is code
-  flush();
-  return out;
 }
 
 // A tree label; the vault row is bold.
