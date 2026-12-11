@@ -24,6 +24,8 @@ const DEBOUNCE: Duration = Duration::from_millis(800);
 const IDLE_POLL: Duration = Duration::from_millis(1000);
 /// Wait this long before retrying a failed autosave (no tight loop on a locked file).
 const RETRY_INTERVAL: Duration = Duration::from_secs(3);
+/// Korean 2-set keys that sit on the same keys as the Latin letters used for single-key commands.
+const HANGUL_KEYS: [(char, char); 2] = [('ㅛ', 'y'), ('ㄱ', 'r')];
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Focus {
@@ -336,7 +338,7 @@ impl App {
         let Some(path) = self.confirm_delete.take() else {
             return;
         };
-        if key.code != KeyCode::Char('y') && key.code != KeyCode::Char('Y') {
+        if command_letter(key.code) != Some('y') {
             self.status = t("msg.trash_cancelled", &[]);
             return;
         }
@@ -512,7 +514,7 @@ impl App {
         let Some(index) = self.confirm_vault.take() else {
             return;
         };
-        if key.code != KeyCode::Char('y') && key.code != KeyCode::Char('Y') {
+        if command_letter(key.code) != Some('y') {
             self.status = t("msg.vault_remove_cancelled", &[]);
             return;
         }
@@ -569,7 +571,7 @@ impl App {
             }
             KeyCode::Enter | KeyCode::Right => self.activate(self.selected),
             KeyCode::Left => self.go_left(),
-            KeyCode::Char('r') => {
+            KeyCode::Char(_) if command_letter(key.code) == Some('r') => {
                 self.tree.refresh();
                 self.clamp_selection();
             }
@@ -693,6 +695,19 @@ pub fn main() -> ExitCode {
     }
 }
 
+/// The Latin letter a key means for single-key commands: Hangul 2-set keys map to their Latin key, others to lowercase.
+fn command_letter(code: KeyCode) -> Option<char> {
+    match code {
+        KeyCode::Char(c) => Some(
+            HANGUL_KEYS
+                .iter()
+                .find(|(hangul, _)| *hangul == c)
+                .map_or(c.to_ascii_lowercase(), |(_, latin)| *latin),
+        ),
+        _ => None,
+    }
+}
+
 /// Map user input to a folder. Empty input means the vault root.
 /// Relative input is taken from the vault root and must stay inside the vault.
 /// Absolute input may be any existing folder, inside or outside the vault.
@@ -778,7 +793,7 @@ fn handle_key(app: &mut App, key: KeyEvent) {
     }
     if app.confirm_quit {
         app.confirm_quit = false;
-        if matches!(key.code, KeyCode::Char('y') | KeyCode::Char('Y')) {
+        if command_letter(key.code) == Some('y') {
             app.request_quit();
         }
         return;
@@ -963,6 +978,47 @@ mod tests {
         assert!(!app.quit_armed);
         super::handle_key(&mut app, ctrl_q);
         assert!(!app.quit);
+    }
+
+    #[test]
+    fn command_letter_maps_hangul_keys_to_latin() {
+        assert_eq!(super::command_letter(KeyCode::Char('ㅛ')), Some('y'));
+        assert_eq!(super::command_letter(KeyCode::Char('ㄱ')), Some('r'));
+        assert_eq!(super::command_letter(KeyCode::Char('Y')), Some('y'));
+        assert_eq!(super::command_letter(KeyCode::Char('n')), Some('n'));
+        assert_eq!(super::command_letter(KeyCode::Enter), None);
+    }
+
+    #[test]
+    fn hangul_y_confirms_delete() {
+        let dir = scratch("hangul-delete");
+        let path = dir.join("n.md");
+        fs::write(&path, "a").unwrap();
+        let mut app = App::new(vec![dir.clone()], 0);
+        app.confirm_delete = Some(path.clone());
+        super::handle_key(&mut app, KeyEvent::new(KeyCode::Char('ㅛ'), KeyModifiers::NONE));
+        assert!(!path.exists(), "ㅛ (y) should move the note to trash");
+    }
+
+    #[test]
+    fn hangul_key_other_than_y_cancels_delete() {
+        let dir = scratch("hangul-cancel");
+        let path = dir.join("n.md");
+        fs::write(&path, "a").unwrap();
+        let mut app = App::new(vec![dir.clone()], 0);
+        app.confirm_delete = Some(path.clone());
+        super::handle_key(&mut app, KeyEvent::new(KeyCode::Char('ㅜ'), KeyModifiers::NONE));
+        assert!(path.exists());
+    }
+
+    #[test]
+    fn hangul_r_refreshes_tree() {
+        let dir = scratch("hangul-refresh");
+        let mut app = App::new(vec![dir.clone()], 0);
+        app.focus = super::Focus::Tree;
+        fs::write(dir.join("new.md"), "x").unwrap();
+        super::handle_key(&mut app, KeyEvent::new(KeyCode::Char('ㄱ'), KeyModifiers::NONE));
+        assert!(app.tree.rows.iter().any(|row| row.path.ends_with("new.md")));
     }
 
     #[test]
