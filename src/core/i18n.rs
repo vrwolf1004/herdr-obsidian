@@ -54,8 +54,16 @@ fn from_config() -> Option<&'static str> {
     normalize(cfg.lang.as_deref()?)
 }
 
-fn parse(text: &str) -> Messages {
-    serde_json::from_str(text).unwrap_or_default()
+/// The messages in one locale file. A broken file gives an empty map, so every key falls back to en.
+fn parse(name: &str, text: &str) -> Messages {
+    parse_checked(text).unwrap_or_else(|error| {
+        eprintln!("herdr-obsidian: locale file {name}.json is broken ({error}); using English");
+        Messages::new()
+    })
+}
+
+fn parse_checked(text: &str) -> Result<Messages, serde_json::Error> {
+    serde_json::from_str(text)
 }
 
 /// All locales, parsed once.
@@ -64,7 +72,7 @@ fn all() -> &'static [(&'static str, Messages)] {
     ALL.get_or_init(|| {
         LOCALES
             .iter()
-            .map(|(name, text)| (*name, parse(text)))
+            .map(|(name, text)| (*name, parse(name, text)))
             .collect()
     })
 }
@@ -76,6 +84,11 @@ fn messages_for(language: &str) -> &'static Messages {
         .find(|(name, _)| *name == language)
         .map(|(_, messages)| messages)
         .unwrap_or_else(|| EMPTY.get_or_init(Messages::new))
+}
+
+/// Parse every locale now, so a broken-file warning is printed before the screen starts.
+pub fn preload() {
+    all();
 }
 
 /// The language used on screen, chosen once per run.
@@ -188,6 +201,21 @@ mod tests {
         // An empty translation counts as missing.
         let empty = map(&[("both", "")]);
         assert_eq!(resolve(&empty, &english, "both"), "en both");
+    }
+
+    #[test]
+    fn a_broken_locale_file_is_reported_as_an_error() {
+        assert!(parse_checked("{\"only.ko\": \"한국어\"").is_err());
+        assert!(parse_checked("[\"not\", \"an\", \"object\"]").is_err());
+        assert_eq!(parse_checked("{\"a\": \"b\"}").unwrap()["a"], "b");
+    }
+
+    #[test]
+    fn a_broken_locale_falls_back_to_english_for_every_key() {
+        let broken = parse("ko", "{ not json");
+        assert!(broken.is_empty());
+        let english = map(&[("title", "Obsidian")]);
+        assert_eq!(resolve(&broken, &english, "title"), "Obsidian");
     }
 
     #[test]

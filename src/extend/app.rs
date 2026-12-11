@@ -670,6 +670,8 @@ fn col_at(line: &str, width: usize) -> usize {
 }
 
 pub fn main() -> ExitCode {
+    // Load the locale files before the screen starts, so their warnings do not land on the drawn screen.
+    crate::core::i18n::preload();
     let args: Vec<String> = env::args().skip(1).collect();
     if matches!(args.first().map(String::as_str), Some("-h" | "--help")) {
         println!("{}", t("usage", &[]));
